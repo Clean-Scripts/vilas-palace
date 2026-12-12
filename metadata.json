@@ -1,6 +1,0 @@
-{
-  "name": "Shree Vilas Palace — Invoice Studio",
-  "description": "Modern billing and A4 invoice generator with live stay calculation, GSAP transitions, PNG export, Google Sheets sync, and WhatsApp dispatch.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
