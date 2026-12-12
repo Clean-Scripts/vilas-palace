@@ -1,34 +1,1856 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shree Vilas Palace — Invoice Studio</title>
-    <meta
-      name="description"
-      content="Modern billing and A4 invoice generator for Shree Vilas Palace with stay date calculation, PNG export, Google Sheets sync, and WhatsApp dispatch."
-    />
-    <meta property="og:title" content="Shree Vilas Palace — Invoice Studio" />
-    <meta
-      property="og:description"
-      content="Modern billing and A4 invoice generator for Shree Vilas Palace with stay date calculation, PNG export, Google Sheets sync, and WhatsApp dispatch."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="icon"
-      type="image/png"
-      href="https://nishu-coder.github.io/vilas-palace/Logo.png"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-[#F4F6F8] text-[#0F172A] antialiased selection:bg-[#991B1B]/15 selection:text-[#991B1B]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shree Vilas Palace — Invoice Generator</title>
+  <meta
+    name="description"
+    content="Single-file A4 invoice generator for Shree Vilas Palace with stay date calculation, GSAP animations, PNG export, Google Sheets sync, and WhatsApp dispatch."
+  />
+  <meta property="og:title" content="Shree Vilas Palace — Invoice Generator" />
+  <meta
+    property="og:description"
+    content="Single-file A4 invoice generator for Shree Vilas Palace with stay date calculation, GSAP animations, PNG export, Google Sheets sync, and WhatsApp dispatch."
+  />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/png" href="https://nishu-coder.github.io/vilas-palace/Logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #f4f6f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #991b1b;
+      --accent-hover: #7f1d1d;
+      --whatsapp: #15803d;
+      --whatsapp-hover: #166534;
+      --danger: #dc2626;
+      --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 2px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .print-cta {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .print-cta:hover {
+      background: #1e293b;
+    }
+
+    .print-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Mobile Switcher */
+    .mobile-tabs {
+      display: none;
+      padding: 16px 16px 0;
+    }
+
+    .mobile-tabs-track {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: #e2e8f0;
+      border-radius: 12px;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .mobile-tab-btn.active {
+      background: #ffffff;
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      overflow-x: hidden;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 32px;
+      align-items: start;
+      position: relative;
+    }
+
+    /* Form Panel */
+    .editor-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .editor-header {
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .editor-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .editor-header p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field-section {
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    label,
+    .field-title {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .label-row label,
+    .label-row .field-title {
+      margin-bottom: 0;
+    }
+
+    .sub-label {
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .optional-tag {
+      font-weight: 400;
+      color: #94a3b8;
+    }
+
+    .quick-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .quick-link-btn:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    .stay-duration-note {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #94a3b8;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .input-prefix.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"] {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fafbfc;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input.has-prefix-sm {
+      padding-left: 28px;
+    }
+
+    input.has-prefix-md {
+      padding-left: 42px;
+    }
+
+    input.mono-input {
+      font-family: var(--font-mono);
+    }
+
+    input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
+    }
+
+    input.input-invalid {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .field-error-note {
+      display: none;
+      margin: 6px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: #b91c1c;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-error-note.visible {
+      display: flex;
+    }
+
+    /* Extra Items */
+    .add-item-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .add-item-btn:hover {
+      background: #1e293b;
+    }
+
+    .add-item-btn:active {
+      transform: scale(0.96);
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .item-card {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .item-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .remove-item-btn {
+      background: transparent;
+      border: none;
+      padding: 5px;
+      border-radius: 6px;
+      color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .remove-item-btn:hover {
+      color: var(--danger);
+      background: #fee2e2;
+    }
+
+    .item-card input {
+      height: 36px;
+      background: #ffffff;
+    }
+
+    /* Total Box */
+    .total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .total-box-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .total-box-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Action Buttons */
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn-primary,
+    .btn-whatsapp {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-hover);
+    }
+
+    .btn-primary:active,
+    .btn-whatsapp:active {
+      transform: scale(0.99);
+    }
+
+    .btn-whatsapp:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Status Box */
+    .status-box {
+      display: none;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.5;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-box.visible {
+      display: flex;
+    }
+
+    .status-box.status-loading {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .status-box.status-success {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #064e3b;
+    }
+
+    .status-box.status-warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    .status-box.status-error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .wa-launch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--whatsapp);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      align-self: flex-start;
+      transition: background 0.15s ease;
+    }
+
+    .wa-launch-link:hover {
+      background: var(--whatsapp-hover);
+    }
+
+    /* A4 Invoice Preview */
+    .preview-frame {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 12px;
+    }
+
+    .invoice-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background-color: #ffffff;
+      color: #111827;
+      padding: 18mm 20mm;
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 18px 45px -15px rgba(15, 23, 42, 0.14);
+      font-family: "DM Sans", Arial, sans-serif;
+      flex-shrink: 0;
+    }
+
+    .invoice-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72%;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .invoice-watermark img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: auto;
+    }
+
+    .invoice-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .invoice-kicker {
+      margin: 0;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .invoice-no-line {
+      margin: 4px 0 0;
+      font-size: 16px;
+      color: #0f172a;
+    }
+
+    .invoice-logo-wrap {
+      width: 96px;
+      text-align: right;
+    }
+
+    .invoice-logo-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-left: auto;
+    }
+
+    .invoice-logo-fallback {
+      display: none;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #991b1b;
+      text-align: center;
+    }
+
+    .invoice-rule {
+      border: none;
+      border-top: 2px solid #1e293b;
+      margin: 14px 0 18px;
+    }
+
+    .issued-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 16px;
+    }
+
+    .issued-left {
+      flex: 1;
+    }
+
+    .issued-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .meta-heading {
+      margin: 0;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .issued-name {
+      margin: 4px 0 0;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .issued-contact {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #475569;
+    }
+
+    .issued-date-val {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    .stay-period-block {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .stay-period-block.visible {
+      display: block;
+    }
+
+    .stay-period-val {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    .invoice-table-wrap {
+      margin-top: 18px;
+      margin-bottom: 44px;
+    }
+
+    .invoice-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .invoice-table-wrap thead tr {
+      background-color: #f1f5f9;
+      color: #334155;
+    }
+
+    .invoice-table-wrap th {
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: left;
+    }
+
+    .invoice-table-wrap th.col-days {
+      text-align: center;
+      width: 72px;
+    }
+
+    .invoice-table-wrap th.col-rate {
+      text-align: right;
+      width: 112px;
+    }
+
+    .invoice-table-wrap th.col-total {
+      text-align: right;
+      width: 122px;
+    }
+
+    .invoice-table-wrap td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #0f172a;
+      vertical-align: top;
+    }
+
+    .invoice-spacer {
+      height: 72px;
+    }
+
+    .payment-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .bank-details {
+      flex-basis: 56%;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #334155;
+    }
+
+    .payment-summary {
+      flex-basis: 42%;
+      border-left: 1px solid #cbd5e1;
+      padding-left: 20px;
+      text-align: right;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .invoice-footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 13.5px;
+      color: #334155;
+    }
+
+    .qr-code-section {
+      margin-top: 28px;
+    }
+
+    .qr-code {
+      width: 145px;
+      height: auto;
+      display: inline-block;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-tabs {
+        display: block;
+      }
+
+      .preview-offscreen-mobile {
+        position: fixed !important;
+        left: -9999px !important;
+        top: 0 !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+
+      .editor-hidden-mobile {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 16px;
+        gap: 12px;
+      }
+
+      .topbar-nav {
+        display: none;
+      }
+
+      .workspace {
+        padding: 16px 16px 40px;
+      }
+
+      .field-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html,
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .workspace-grid {
+        display: block !important;
+      }
+
+      .preview-frame {
+        position: static !important;
+        left: auto !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        overflow: visible !important;
+        display: block !important;
+        padding: 0 !important;
+      }
+
+      .invoice-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 12mm 16mm !important;
+        margin: 0 !important;
+      }
+
+      .qr-code-section {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar no-print gsap-topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">Shree Vilas Palace</a>
+
+      <nav class="topbar-nav">
+        <button type="button" class="nav-btn" onclick="downloadInvoicePng()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PNG
+        </button>
+        <button type="button" class="nav-btn" onclick="resetInvoiceForm()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          Reset Form
+        </button>
+      </nav>
+
+      <button type="button" class="print-cta" onclick="window.print()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+        Print A4
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Switcher -->
+  <div class="mobile-tabs no-print">
+    <div class="mobile-tabs-track">
+      <button type="button" id="tabEditorBtn" class="mobile-tab-btn active" onclick="switchMobileTab('editor')">Edit Details</button>
+      <button type="button" id="tabPreviewBtn" class="mobile-tab-btn" onclick="switchMobileTab('preview')">Invoice Preview</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <div class="workspace-grid">
+      <!-- Editor Panel -->
+      <section id="editorPanel" class="editor-card no-print gsap-panel" aria-label="Invoice Details Form">
+        <div class="editor-header">
+          <h2>Enter Details</h2>
+          <p>Guest billing &amp; stay period · Auto-syncs to preview</p>
+        </div>
+
+        <datalist id="item-suggestions"></datalist>
+
+        <div class="field-stack">
+          <div class="field-row-2">
+            <div>
+              <label for="invoiceNumber">Invoice Number</label>
+              <input type="text" id="invoiceNumber" class="mono-input" value="VP00" placeholder="VP00" />
+            </div>
+
+            <div>
+              <div class="label-row">
+                <label for="issuedDate">Issued Date</label>
+                <button type="button" class="quick-link-btn" onclick="setTodayIssuedDate()">Today</button>
+              </div>
+              <input type="date" id="issuedDate" class="tabular-nums" />
+            </div>
+          </div>
+
+          <div>
+            <label for="issuedTo">Issued To</label>
+            <input type="text" id="issuedTo" value="Mr./ Mrs. " placeholder="Mr./ Mrs. Guest Name" />
+          </div>
+
+          <div class="field-row-2">
+            <div>
+              <label for="customerPhone">WhatsApp No</label>
+              <div class="input-wrap">
+                <span class="input-prefix mono">+91</span>
+                <input
+                  type="tel"
+                  id="customerPhone"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="XXXXX XXXXX"
+                  class="has-prefix-md mono-input tabular-nums"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="customerEmail">Email <span class="optional-tag">(Optional)</span></label>
+              <input type="email" id="customerEmail" placeholder="customer@email.com" />
+            </div>
+          </div>
+
+          <!-- Stay Period: From Date & To Date -->
+          <div class="field-section">
+            <div class="label-row">
+              <span class="field-title">Stay Dates</span>
+              <span id="stayDurationNote" class="stay-duration-note tabular-nums"></span>
+            </div>
+
+            <div class="field-row-2">
+              <div>
+                <label for="fromDate" class="sub-label">From Date</label>
+                <input type="date" id="fromDate" class="tabular-nums" />
+              </div>
+
+              <div>
+                <label for="toDate" class="sub-label">To Date</label>
+                <input type="date" id="toDate" class="tabular-nums" />
+              </div>
+            </div>
+
+            <p id="dateRangeError" class="field-error-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              To Date cannot be earlier than From Date.
+            </p>
+          </div>
+
+          <!-- Room Rate & Days -->
+          <div class="field-section">
+            <div class="field-row-2">
+              <div>
+                <label for="defaultRoomRate">Rate (per day)</label>
+                <div class="input-wrap">
+                  <span class="input-prefix">₹</span>
+                  <input
+                    type="number"
+                    id="defaultRoomRate"
+                    min="0"
+                    placeholder="0"
+                    class="has-prefix-sm mono-input tabular-nums"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="defaultQuantity">Days</label>
+                <input
+                  type="number"
+                  id="defaultQuantity"
+                  min="1"
+                  value="1"
+                  class="mono-input tabular-nums"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra Items -->
+          <div class="field-section">
+            <div class="label-row">
+              <span class="field-title">Extra Services &amp; Items</span>
+              <button type="button" id="addItemBtn" class="add-item-btn" onclick="addExtraItem()">
+                <svg id="addItemIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Item
+              </button>
+            </div>
+
+            <div id="items-container" class="items-list" style="display: none;"></div>
+          </div>
+
+          <!-- Calculated Total -->
+          <div class="total-box">
+            <span class="total-box-label">Calculated Total</span>
+            <span class="total-box-value tabular-nums">₹ <span id="calculatedTotal">0</span>/-</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="actions-stack">
+            <button type="button" class="btn-primary" onclick="previewBill()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              Preview Bill
+            </button>
+
+            <button type="button" id="sendBtn" class="btn-whatsapp" onclick="saveAndSend()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              <span id="sendBtnLabel">Save &amp; Send WhatsApp</span>
+            </button>
+          </div>
+
+          <!-- Inline Status Box -->
+          <div id="statusBox" class="status-box" role="status" aria-live="polite">
+            <div class="status-row">
+              <span id="statusText"></span>
+            </div>
+            <a id="whatsappLink" class="wa-launch-link" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              Open WhatsApp Chat
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live A4 Invoice Preview -->
+      <div id="previewFrame" class="preview-frame preview-offscreen-mobile gsap-sheet-frame">
+        <div class="invoice-sheet" id="invoice-bill">
+          <div class="invoice-watermark" aria-hidden="true">
+            <img src="https://nishu-coder.github.io/vilas-palace/Logo.png" alt="" crossorigin="anonymous" referrerpolicy="no-referrer" />
+          </div>
+
+          <div class="invoice-content">
+            <div class="invoice-header">
+              <div>
+                <p class="invoice-kicker">TAX / GUEST INVOICE</p>
+                <p class="invoice-no-line">
+                  <strong>INVOICE NO: </strong>
+                  <span id="displayInvoiceNo" class="tabular-nums" style="font-family: 'JetBrains Mono', monospace;">VP00</span>
+                </p>
+              </div>
+              <div class="invoice-logo-wrap">
+                <img
+                  id="invoiceLogoImg"
+                  src="https://nishu-coder.github.io/vilas-palace/Logo.png"
+                  alt="Shree Vilas Palace"
+                  crossorigin="anonymous"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block'; document.querySelector('.invoice-watermark').style.display='none';"
+                />
+                <div id="logoFallback" class="invoice-logo-fallback">SHREE VILAS PALACE</div>
+              </div>
+            </div>
+
+            <hr class="invoice-rule" />
+
+            <div class="issued-grid">
+              <div class="issued-left">
+                <p class="meta-heading">ISSUED TO:</p>
+                <p id="displayIssuedTo" class="issued-name">Mr./ Mrs.</p>
+                <p id="displayContact" class="issued-contact"></p>
+              </div>
+
+              <div class="issued-right">
+                <p class="meta-heading">INVOICE DATE:</p>
+                <p id="displayIssuedDate" class="issued-date-val tabular-nums">--/--/----</p>
+
+                <div id="displayStayPeriodBlock" class="stay-period-block">
+                  <p class="meta-heading" style="font-size: 11px;">STAY PERIOD:</p>
+                  <p id="displayStayPeriod" class="stay-period-val tabular-nums"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="invoice-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>DESCRIPTION</th>
+                    <th class="col-days">DAYS</th>
+                    <th class="col-rate">RATE</th>
+                    <th class="col-total">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody id="invoice-items"></tbody>
+              </table>
+            </div>
+
+            <div class="invoice-spacer"></div>
+
+            <div class="payment-section">
+              <div class="bank-details">
+                <p style="margin: 0 0 6px; font-weight: 700; color: #0f172a;">PAY @:</p>
+                <p style="margin: 0;">
+                  <strong>NAME:</strong> EasyGo Banking Point<br />
+                  <strong>ACC:</strong> <span class="tabular-nums" style="font-family: 'JetBrains Mono', monospace;">XXXXXXXXXX0024</span><br />
+                  <strong>IFSC:</strong> <span class="tabular-nums" style="font-family: 'JetBrains Mono', monospace;">BARB0UPGBX</span>
+                </p>
+              </div>
+
+              <div class="payment-summary">
+                <div class="summary-row">
+                  <p style="margin: 0; font-weight: 700; color: #334155; font-size: 14px;">Total Amount</p>
+                  <p id="totalAmountContainer" class="tabular-nums" style="margin: 0; white-space: nowrap; font-weight: 800; color: #0f172a; font-size: 1.35em;">
+                    ₹ <span id="displayFinalTotal">0</span>/-
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="invoice-footer">
+              <p style="margin: 0; font-weight: 700; font-style: italic;">
+                A 12/02 RAJGHAT, VARANASI, UTTAR PRADESH<br />
+                Contact: +91 88400 56365 | Pincode: 221001
+              </p>
+              <p style="margin: 8px 0 0; font-style: italic; color: #475569;">
+                Wishing you a joyfull Experience 😊
+              </p>
+
+              <div class="qr-code-section">
+                <img
+                  src="https://nishu-coder.github.io/vilas-palace/QR.jpeg"
+                  alt="Payment QR Code"
+                  class="qr-code"
+                  crossorigin="anonymous"
+                  referrerpolicy="no-referrer"
+                  onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='block';"
+                />
+                <p id="qrFallback" style="display: none; font-size: 12px; color: #64748b;">
+                  UPI / Bank Transfer to EasyGo Banking Point
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx8o9tq7Ha8eA3vdR7tz9vbx_Rg68mQsEghXUXO6gCpv3S8r9UZUdM-c5kQqLzcusji/exec";
+    let masterItems = ["Extra Bed", "Cab Service", "Food / Room Service", "Laundry", "Late Check-out"];
+    let itemCounter = 0;
+    const totalCounterState = { val: 0 };
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function formatINR(num) {
+      return Number(num || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      });
+    }
+
+    function getAdaptiveFontSize(str, limit1, size1, limit2, size2, def) {
+      const s = String(str || "");
+      if (s.length >= limit1) return size1;
+      if (s.length >= limit2) return size2;
+      return def;
+    }
+
+    function formatInvoiceDate(dateStr) {
+      if (!dateStr) return "--/--/----";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(d.getTime())) return "--/--/----";
+      return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return "--/--/----";
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(d.getTime())) return "--/--/----";
+      return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function calculateDaysBetween(fromStr, toStr) {
+      if (!fromStr || !toStr) return null;
+      const f = fromStr.split("-").map(Number);
+      const t = toStr.split("-").map(Number);
+      if (f.length !== 3 || t.length !== 3) return null;
+      const utcFrom = Date.UTC(f[0], f[1] - 1, f[2]);
+      const utcTo = Date.UTC(t[0], t[1] - 1, t[2]);
+      const diff = Math.round((utcTo - utcFrom) / 86400000);
+      if (diff < 0) return -1;
+      return Math.max(1, diff);
+    }
+
+    function renderDatalist() {
+      const datalist = document.getElementById("item-suggestions");
+      datalist.innerHTML = "";
+      masterItems.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item;
+        datalist.appendChild(option);
+      });
+    }
+
+    function fetchMasterItems() {
+      renderDatalist();
+      fetch(WEB_APP_URL + "?action=getItems")
+        .then((res) => res.json())
+        .then((data) => {
+          if (Array.isArray(data) && data.length > 0) {
+            data.forEach((d) => {
+              if (typeof d === "string" && d.trim() && !masterItems.includes(d.trim())) {
+                masterItems.push(d.trim());
+              }
+            });
+            renderDatalist();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function showStatus(kind, message, whatsappUrl) {
+      const box = document.getElementById("statusBox");
+      const text = document.getElementById("statusText");
+      const link = document.getElementById("whatsappLink");
+
+      box.className = "status-box visible status-" + kind;
+      text.textContent = message;
+
+      if (whatsappUrl) {
+        link.href = whatsappUrl;
+        link.style.display = "inline-flex";
+      } else {
+        link.style.display = "none";
+      }
+
+      if (!prefersReducedMotion && window.gsap) {
+        gsap.fromTo(box, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", clearProps: "transform" });
+      }
+    }
+
+    function hideStatus() {
+      const box = document.getElementById("statusBox");
+      box.className = "status-box";
+      document.getElementById("whatsappLink").style.display = "none";
+    }
+
+    function animateTotalTo(targetTotal) {
+      const el = document.getElementById("calculatedTotal");
+      if (prefersReducedMotion || !window.gsap) {
+        totalCounterState.val = targetTotal;
+        el.textContent = formatINR(targetTotal);
+        return;
+      }
+      gsap.killTweensOf(totalCounterState);
+      gsap.to(totalCounterState, {
+        val: targetTotal,
+        duration: 0.36,
+        ease: "power3.out",
+        onUpdate: () => {
+          el.textContent = formatINR(Math.round(totalCounterState.val));
+        },
+      });
+    }
+
+    function updateCalculatedTotal() {
+      const roomRate = parseFloat(document.getElementById("defaultRoomRate").value) || 0;
+      const roomDays = parseInt(document.getElementById("defaultQuantity").value, 10) || 0;
+      let total = roomRate * roomDays;
+
+      document.querySelectorAll(".item-card").forEach((card) => {
+        const rate = parseFloat(card.querySelector(".item-rate").value) || 0;
+        const qty = parseInt(card.querySelector(".item-quantity").value, 10) || 0;
+        total += rate * qty;
+      });
+
+      animateTotalTo(total);
+      return total;
+    }
+
+    function handleDatesChange() {
+      const fromVal = document.getElementById("fromDate").value;
+      const toVal = document.getElementById("toDate").value;
+      const toInput = document.getElementById("toDate");
+      const errEl = document.getElementById("dateRangeError");
+      const noteEl = document.getElementById("stayDurationNote");
+
+      toInput.min = fromVal || "";
+      const diff = calculateDaysBetween(fromVal, toVal);
+
+      if (diff === -1) {
+        toInput.classList.add("input-invalid");
+        errEl.classList.add("visible");
+        noteEl.textContent = "";
+      } else {
+        toInput.classList.remove("input-invalid");
+        errEl.classList.remove("visible");
+        if (diff !== null && diff > 0) {
+          noteEl.textContent = diff + (diff === 1 ? " day calculated" : " days calculated");
+          document.getElementById("defaultQuantity").value = String(diff);
+        } else {
+          noteEl.textContent = "";
+        }
+      }
+      generateInvoice();
+    }
+
+    function setTodayIssuedDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      document.getElementById("issuedDate").value = `${yyyy}-${mm}-${dd}`;
+      generateInvoice();
+    }
+
+    function addExtraItem() {
+      const container = document.getElementById("items-container");
+      container.style.display = "flex";
+      itemCounter++;
+
+      const card = document.createElement("div");
+      card.className = "item-card";
+      card.dataset.itemId = String(itemCounter);
+      card.innerHTML = `
+        <div class="item-card-top">
+          <span class="item-card-title tabular-nums">Extra Item #${itemCounter}</span>
+          <button type="button" class="remove-item-btn" aria-label="Remove Extra Item" onclick="removeItem(this)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+        <input type="text" class="item-description" list="item-suggestions" placeholder="Choose or type item..." />
+        <div class="field-row-2">
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" class="item-rate has-prefix-sm mono-input tabular-nums" min="0" placeholder="Rate" />
+          </div>
+          <input type="number" class="item-quantity mono-input tabular-nums" min="1" value="1" placeholder="Qty" />
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      card.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", () => generateInvoice());
+      });
+
+      if (!prefersReducedMotion && window.gsap) {
+        const icon = document.getElementById("addItemIcon");
+        gsap.fromTo(icon, { rotation: 0 }, { rotation: 90, duration: 0.3, ease: "back.out(1.7)", clearProps: "transform" });
+        gsap.fromTo(card, { opacity: 0, y: -14, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "power3.out", clearProps: "transform" });
+      }
+
+      generateInvoice();
+    }
+
+    function removeItem(btn) {
+      const card = btn.closest(".item-card");
+      const container = document.getElementById("items-container");
+
+      const finishRemove = () => {
+        card.remove();
+        if (container.querySelectorAll(".item-card").length === 0) {
+          container.style.display = "none";
+        }
+        generateInvoice();
+      };
+
+      if (prefersReducedMotion || !window.gsap) {
+        finishRemove();
+        return;
+      }
+
+      gsap.to(card, {
+        opacity: 0,
+        y: -10,
+        scale: 0.96,
+        duration: 0.22,
+        ease: "power2.in",
+        onComplete: finishRemove,
+      });
+    }
+
+    function generateInvoice() {
+      const invoiceNumber = document.getElementById("invoiceNumber").value || "";
+      const issuedDateInput = document.getElementById("issuedDate").value;
+      const fromDateInput = document.getElementById("fromDate").value;
+      const toDateInput = document.getElementById("toDate").value;
+      const issuedTo = document.getElementById("issuedTo").value || "";
+      const phone = document.getElementById("customerPhone").value || "";
+      const email = document.getElementById("customerEmail").value.trim();
+
+      const tbody = document.getElementById("invoice-items");
+      tbody.innerHTML = "";
+      let finalTotal = 0;
+
+      const hasStayRange = Boolean(fromDateInput || toDateInput);
+
+      // 1. Primary Room Row
+      const roomRate = parseFloat(document.getElementById("defaultRoomRate").value) || 0;
+      const roomDays = parseInt(document.getElementById("defaultQuantity").value, 10) || 0;
+      const roomTotal = roomRate * roomDays;
+      finalTotal += roomTotal;
+
+      const rRateStr = formatINR(roomRate);
+      const rTotalStr = formatINR(roomTotal);
+
+      const roomRow = document.createElement("tr");
+      roomRow.innerHTML = `
+        <td style="word-break: break-word;">
+          <div style="font-weight: 500; color: #0f172a;">Spacious Room (2X Beds)</div>
+          ${hasStayRange ? `<div class="tabular-nums" style="font-size: 12px; color: #64748b; margin-top: 2px;">From ${formatShortDate(fromDateInput)} to ${formatShortDate(toDateInput)}</div>` : ""}
+        </td>
+        <td class="tabular-nums" style="text-align: center; color: #1e293b;">${roomDays}</td>
+        <td class="tabular-nums" style="text-align: right; white-space: nowrap; font-size: ${getAdaptiveFontSize(rRateStr, 7, "0.85em", 5, "0.92em", "1em")};">₹ ${rRateStr}/-</td>
+        <td class="tabular-nums" style="text-align: right; white-space: nowrap; font-weight: 600; font-size: ${getAdaptiveFontSize(rTotalStr, 7, "0.85em", 5, "0.92em", "1em")};">₹ ${rTotalStr}/-</td>
+      `;
+      tbody.appendChild(roomRow);
+
+      // 2. Extra Item Rows
+      document.querySelectorAll(".item-card").forEach((card) => {
+        const desc = card.querySelector(".item-description").value.trim() || "Service/Item";
+        const rate = parseFloat(card.querySelector(".item-rate").value) || 0;
+        const qty = parseInt(card.querySelector(".item-quantity").value, 10) || 0;
+        const itemTotal = rate * qty;
+        finalTotal += itemTotal;
+
+        const rateStr = formatINR(rate);
+        const totalStr = formatINR(itemTotal);
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td style="word-break: break-word; font-size: ${getAdaptiveFontSize(desc, 25, "0.85em", 15, "0.92em", "1em")};">
+            <span style="font-weight: 500; color: #0f172a;">${desc.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span><br />
+            <span class="tabular-nums" style="font-size: 0.85em; color: #64748b;">(Qty: ${qty})</span>
+          </td>
+          <td style="text-align: center; color: #64748b;">-</td>
+          <td class="tabular-nums" style="text-align: right; white-space: nowrap; font-size: ${getAdaptiveFontSize(rateStr, 7, "0.85em", 5, "0.92em", "1em")};">₹ ${rateStr}/-</td>
+          <td class="tabular-nums" style="text-align: right; white-space: nowrap; font-weight: 600; font-size: ${getAdaptiveFontSize(totalStr, 7, "0.85em", 5, "0.92em", "1em")};">₹ ${totalStr}/-</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById("displayInvoiceNo").textContent = invoiceNumber || "—";
+
+      const issuedToEl = document.getElementById("displayIssuedTo");
+      issuedToEl.textContent = issuedTo || "—";
+      issuedToEl.style.fontSize = getAdaptiveFontSize(issuedTo, 25, "0.85em", 18, "0.95em", "1.05em");
+
+      const contactParts = [];
+      if (phone) contactParts.push("+91 " + phone);
+      if (email) contactParts.push(email);
+      document.getElementById("displayContact").textContent = contactParts.join(" · ");
+
+      document.getElementById("displayIssuedDate").textContent = formatInvoiceDate(issuedDateInput);
+
+      const stayBlock = document.getElementById("displayStayPeriodBlock");
+      if (hasStayRange) {
+        stayBlock.classList.add("visible");
+        document.getElementById("displayStayPeriod").textContent =
+          `${formatShortDate(fromDateInput)} — ${formatShortDate(toDateInput)}`;
+      } else {
+        stayBlock.classList.remove("visible");
+      }
+
+      const finalStr = formatINR(finalTotal);
+      document.getElementById("displayFinalTotal").textContent = finalStr;
+      document.getElementById("totalAmountContainer").style.fontSize = getAdaptiveFontSize(
+        finalStr,
+        8,
+        "1em",
+        6,
+        "1.15em",
+        "1.35em",
+      );
+
+      updateCalculatedTotal();
+      return finalTotal;
+    }
+
+    function animateSheetFocus() {
+      const sheet = document.getElementById("invoice-bill");
+      if (!prefersReducedMotion && window.gsap && sheet) {
+        gsap.fromTo(
+          sheet,
+          { scale: 0.985, opacity: 0.92 },
+          { scale: 1, opacity: 1, duration: 0.42, ease: "power3.out", clearProps: "transform,opacity" },
+        );
+      }
+    }
+
+    function switchMobileTab(tab) {
+      const editor = document.getElementById("editorPanel");
+      const preview = document.getElementById("previewFrame");
+      const tabEditor = document.getElementById("tabEditorBtn");
+      const tabPreview = document.getElementById("tabPreviewBtn");
+
+      if (tab === "preview") {
+        editor.classList.add("editor-hidden-mobile");
+        preview.classList.remove("preview-offscreen-mobile");
+        tabEditor.classList.remove("active");
+        tabPreview.classList.add("active");
+        requestAnimationFrame(animateSheetFocus);
+      } else {
+        editor.classList.remove("editor-hidden-mobile");
+        preview.classList.add("preview-offscreen-mobile");
+        tabEditor.classList.add("active");
+        tabPreview.classList.remove("active");
+      }
+    }
+
+    function previewBill() {
+      generateInvoice();
+      if (window.innerWidth <= 1024) {
+        switchMobileTab("preview");
+      } else {
+        animateSheetFocus();
+      }
+    }
+
+    function downloadInvoicePng() {
+      generateInvoice();
+      const invoiceElement = document.getElementById("invoice-bill");
+      const invoiceNo = (document.getElementById("invoiceNumber").value || "VP00").trim();
+      const issuedTo = (document.getElementById("issuedTo").value || "Guest").trim();
+
+      showStatus("loading", "Rendering high-resolution PNG...");
+      html2canvas(invoiceElement, { scale: 2, useCORS: true })
+        .then((canvas) => {
+          const link = document.createElement("a");
+          link.download = `Invoice_${invoiceNo}_${issuedTo}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+          showStatus("success", "Invoice PNG downloaded.");
+        })
+        .catch(() => {
+          showStatus("error", "Could not export PNG. Please use Print A4 instead.");
+        });
+    }
+
+    function resetInvoiceForm() {
+      document.getElementById("invoiceNumber").value = "VP00";
+      document.getElementById("issuedDate").value = "";
+      document.getElementById("fromDate").value = "";
+      document.getElementById("toDate").value = "";
+      document.getElementById("toDate").min = "";
+      document.getElementById("toDate").classList.remove("input-invalid");
+      document.getElementById("dateRangeError").classList.remove("visible");
+      document.getElementById("stayDurationNote").textContent = "";
+      document.getElementById("issuedTo").value = "Mr./ Mrs. ";
+      document.getElementById("customerPhone").value = "";
+      document.getElementById("customerEmail").value = "";
+      document.getElementById("defaultRoomRate").value = "";
+      document.getElementById("defaultQuantity").value = "1";
+
+      const container = document.getElementById("items-container");
+      container.innerHTML = "";
+      container.style.display = "none";
+      itemCounter = 0;
+
+      hideStatus();
+      generateInvoice();
+      animateSheetFocus();
+    }
+
+    function saveAndSend() {
+      const invoiceNo = document.getElementById("invoiceNumber").value.trim();
+      const issuedTo = document.getElementById("issuedTo").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const email = document.getElementById("customerEmail").value.trim();
+      const fromDate = document.getElementById("fromDate").value;
+      const toDate = document.getElementById("toDate").value;
+      const roomDays = document.getElementById("defaultQuantity").value;
+      const roomRate = document.getElementById("defaultRoomRate").value;
+
+      if (!phone || phone.length !== 10) {
+        showStatus("warning", "Please enter a valid 10-digit WhatsApp Number.");
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (email !== "" && !emailRegex.test(email)) {
+        showStatus("warning", "Please enter a valid Email address.");
+        return;
+      }
+
+      if (calculateDaysBetween(fromDate, toDate) === -1) {
+        showStatus("warning", "To Date cannot be earlier than From Date.");
+        return;
+      }
+
+      if (!roomRate || Number(roomRate) <= 0) {
+        showStatus("warning", "Please enter a valid Rate for the room.");
+        return;
+      }
+
+      if (!roomDays || Number(roomDays) <= 0) {
+        showStatus("warning", "Please enter valid Days for the room stay.");
+        return;
+      }
+
+      const newItemsToSave = [];
+      const cards = document.querySelectorAll(".item-card");
+      for (const card of cards) {
+        const r = card.querySelector(".item-rate").value;
+        const q = card.querySelector(".item-quantity").value;
+        const desc = card.querySelector(".item-description").value.trim();
+
+        if (!r || Number(r) <= 0 || !q || Number(q) <= 0) {
+          showStatus("warning", "Please enter valid Rate and Quantity for all extra items.");
+          return;
+        }
+
+        if (desc !== "" && !masterItems.includes(desc)) {
+          newItemsToSave.push(desc);
+          masterItems.push(desc);
+        }
+      }
+
+      if (newItemsToSave.length > 0) {
+        renderDatalist();
+      }
+
+      const total = generateInvoice();
+      const sendBtn = document.getElementById("sendBtn");
+      const sendBtnLabel = document.getElementById("sendBtnLabel");
+      sendBtn.disabled = true;
+      sendBtnLabel.textContent = "Capturing & Saving...";
+      showStatus("loading", "Capturing bill & saving to Google Sheets...");
+
+      const invoiceElement = document.getElementById("invoice-bill");
+      html2canvas(invoiceElement, { scale: 2, useCORS: true })
+        .then((canvas) => {
+          const link = document.createElement("a");
+          link.download = `Invoice_${invoiceNo || "VP00"}_${issuedTo || "Guest"}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+
+          const hasExtraItems = cards.length > 0;
+          const finalDays = hasExtraItems ? "Multiple" : roomDays;
+          const finalRate = hasExtraItems ? "Multiple" : roomRate;
+
+          const billData = {
+            invoiceNo,
+            issuedTo,
+            phone,
+            email,
+            fromDate,
+            toDate,
+            days: finalDays,
+            rate: finalRate,
+            price: finalRate,
+            total,
+            newDropdownItems: newItemsToSave,
+          };
+
+          const stayNote = fromDate && toDate ? `\nStay: ${fromDate} to ${toDate}` : "";
+          const rawMsg = `Hello ${issuedTo},\n\nThank you for staying at Shree Vilas Palace!${stayNote}\nYour invoice #${invoiceNo} total is Rs. ${total}/-.\n\nRegards,\nShree Vilas Palace`;
+          const whatsappUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(rawMsg)}`;
+
+          return fetch(WEB_APP_URL, {
+            method: "POST",
+            body: JSON.stringify(billData),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data && data.success) {
+                showStatus(
+                  "success",
+                  "Saved to Google Sheets & PNG downloaded. Ready to send via WhatsApp.",
+                  whatsappUrl,
+                );
+              } else {
+                showStatus(
+                  "error",
+                  "PNG downloaded, but Google Sheets returned an error saving this entry.",
+                  whatsappUrl,
+                );
+              }
+            })
+            .catch(() => {
+              showStatus(
+                "error",
+                "PNG downloaded, but connection to Google Sheets failed. You can still send via WhatsApp.",
+                whatsappUrl,
+              );
+            });
+        })
+        .catch(() => {
+          showStatus("error", "Screenshot export failed.");
+        })
+        .finally(() => {
+          sendBtn.disabled = false;
+          sendBtnLabel.textContent = "Save & Send WhatsApp";
+        });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("customerPhone").addEventListener("input", function () {
+        this.value = this.value.replace(/[^0-9]/g, "").slice(0, 10);
+        generateInvoice();
+      });
+
+      ["invoiceNumber", "issuedDate", "issuedTo", "customerEmail", "defaultRoomRate", "defaultQuantity"].forEach(
+        (id) => {
+          document.getElementById(id).addEventListener("input", () => generateInvoice());
+        },
+      );
+
+      document.getElementById("fromDate").addEventListener("change", handleDatesChange);
+      document.getElementById("toDate").addEventListener("change", handleDatesChange);
+
+      fetchMasterItems();
+      generateInvoice();
+
+      if (!prefersReducedMotion && window.gsap) {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.fromTo(
+          ".gsap-topbar",
+          { y: -16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, clearProps: "transform,opacity" },
+        )
+          .fromTo(
+            ".gsap-panel",
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.5, clearProps: "transform,opacity" },
+            "-=0.25",
+          )
+          .fromTo(
+            ".gsap-sheet-frame",
+            { y: 24, opacity: 0, scale: 0.985 },
+            { y: 0, opacity: 1, scale: 1, duration: 0.55, clearProps: "transform,opacity" },
+            "-=0.35",
+          );
+      }
+    });
+  </script>
+</body>
 </html>
